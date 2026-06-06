@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 와인 가이드</title>
+    <style>
+        /* 모바일 최적화 및 시각적 안정성 */
+        * {
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+            background-color: #f6f5f5;
+            color: #2c2c2c;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 520px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(114, 47, 55, 0.06);
+            overflow: hidden;
+            padding: 24px 16px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 1px solid #e2d7d8;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+        .badge {
+            color: #722f37;
+            border: 1px solid #722f37;
+            padding: 3px 10px;
+            border-radius: 2px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 8px;
+            background-color: #fbf9f9;
+        }
+        .title {
+            font-size: 20px;
+            color: #4a1e24;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        .info-box {
+            background-color: #f9f6f6;
+            border-left: 3px solid #722f37;
+            padding: 12px 14px;
+            margin-bottom: 24px;
+            border-radius: 0 4px 4px 0;
+        }
+        .info-item {
+            font-size: 13px;
+            margin: 0;
+            line-height: 1.6;
+            color: #4a4a4a;
+        }
+        .info-icon {
+            color: #722f37;
+            font-size: 9px;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        
+        .section-title {
+            font-size: 15px;
+            color: #4a1e24;
+            border-bottom: 1px solid #722f37;
+            padding-bottom: 6px;
+            margin-top: 24px;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+        
+        /* 와인 카드: 화면에 꽉 차게 들어오도록 레이아웃 압축 */
+        .wine-card {
+            background: #ffffff;
+            border: 1px solid #e8e3e3;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 0;
+            min-height: 85vh; /* 스크린에 가득 차도록 유도 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .wine-divider {
+            border: 0;
+            border-bottom: 2px dashed #d1c8c9;
+            margin: 30px 0;
+        }
+        
+        /* 와인 상단 레이아웃 (사진 좌 / 정보 우) */
+        .wine-header-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        /* 이미지 영역 축소 및 좌측 배치 */
+        .wine-img-container {
+            width: 90px;
+            height: 115px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border-radius: 4px;
+            background-color: #faf8f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #f1eded;
+        }
+        .wine-img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+
+        /* 우측 와인 정보 영역 */
+        .wine-info-right {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .wine-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #2c2c2c;
+            margin-bottom: 8px;
+            line-height: 1.3;
+            text-align: left;
+            text-wrap: balance;
+        }
+
+        /* 테크니컬 프로필 압축 (대륙 분류 삭제) */
+        .tech-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        .tech-table td {
+            padding: 4px 0;
+            border-bottom: 1px solid #f5eded;
+        }
+        .tech-label {
+            color: #8c7e80;
+            width: 35%;
+            font-weight: 600;
+        }
+        .tech-val {
+            color: #332d2e;
+            font-weight: 500;
+        }
+
+        /* 6대 시음 지표 (2열 Grid 배치로 높이 대폭 감소) */
+        .chart-container {
+            background: #fdfbfc;
+            border: 1px solid #f1eded;
+            padding: 10px 12px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 16px;
+        }
+        .chart-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .chart-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #5c5253;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .bar-bg {
+            background: #f1eded;
+            height: 4px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            background: #8a3c45;
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        /* 스토리텔링 텍스트 압축 */
+        .story-box {
+            font-size: 11.5px;
+            line-height: 1.5;
+            color: #443d3e;
+            background: #fdfbfc;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid #ede4e5;
+            margin-bottom: 0;
+            flex-grow: 1; /* 카드 하단부 영역 채우기 */
+        }
+        .story-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #722f37;
+            margin-top: 10px;
+            margin-bottom: 4px;
+        }
+        .story-title:first-child {
+            margin-top: 0;
+        }
+        .story-box b {
+            color: #2c2c2c;
+            background-color: #fbf0f1;
+            padding: 0 2px;
+        }
+        
+        .summary-box {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #332d2e;
+            background: #fdfafb;
+            padding: 14px;
+            border-radius: 6px;
+            border: 1px solid #722f37;
+            text-align: center;
+            font-weight: 500;
+            text-wrap: balance; 
+        }
+        .wine-keyword {
+            font-weight: 700;
+            color: #722f37;
+        }
+        .arrow-sep {
+            color: #aaa2a3;
+            margin: 0 4px;
+            font-weight: normal;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #aaa2a3;
+            margin-top: 30px;
+            border-top: 1px solid #e8e3e3;
+            padding-top: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 헤더 섹션 -->
+    <div class="header">
+        <span class="badge">매일의 와인 기록</span>
+        <h1 class="title">오늘의 와인 가이드</h1>
+    </div>
+
+    <!-- 모임 정보 안내 -->
+    <div class="info-box">
+        <div class="info-item"><span class="info-icon">■</span> <b>장소:</b> 강남 오스테리아 루치아 (Osteria Lucia)</div>
+        <div class="info-item"><span class="info-icon">■</span> <b>일시:</b> 2026년 6월 1일</div>
+    </div>
+
+    <div class="section-title">시음 와인 리스트</div>
+
+    <!-- [순서 1] 파 니엔테 샤르도네 2023 -->
+    <div class="wine-card">
+        <div class="wine-header-wrapper">
+            <div class="wine-img-container">
+                <img src="wine1.png" alt="Far Niente Napa Valley Chardonnay" class="wine-img">
+            </div>
+            
+            <div class="wine-info-right">
+                <div class="wine-name">Far Niente, Napa Valley Chardonnay 2023</div>
+                <table class="tech-table">
+                    <tr>
+                        <td class="tech-label">생산 국가</td>
+                        <td class="tech-val">미국 (USA)</td>
+                    </tr>
+                    <tr>
+                        <td class="tech-label">세부 생산지</td>
+                        <td class="tech-val">나파 밸리 (Napa Valley)</td>
+                    </tr>
+                    <tr>
+                        <td class="tech-label">품종 및 비율</td>
+                        <td class="tech-val">샤르도네 (Chardonnay) 100%</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <div class="chart-item">
+                <div class="chart-label"><span>Body</span><span>4.2</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 84%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Tannin</span><span>1.0</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 20%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Acidity</span><span>3.8</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 76%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Alcohol</span><span>14.3%</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 80%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Sweetness</span><span>1.2</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 24%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Intensity</span><span>4.5</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 90%;"></div></div>
+            </div>
+        </div>
+
+        <div class="story-box">
+            <div class="story-title">■ 테이스팅 노트</div>
+            서늘하고 긴 생육 기간 덕분에 <b>뛰어난 산도와 우아함</b>이 극대화된 해입니다. 과실 본연의 순수함이 빛을 발하며 <b>흰 복숭아, 멜론, 감귤류의 생동감</b>과 은은하게 구운 참나무, 바닐라 아로마가 피어오릅니다.
+            <div class="story-title">■ 와인 이야기</div>
+            나파 프리미엄 화이트의 대명사인 파 니엔테는 유산 발효를 생략하는 독자적인 방식을 고수합니다. 이로 인해 <b>특유의 크리스피하고 생동감 넘치는 산도</b>가 온전히 유지되며 <b>풍만하면서도 매끄러운 질감</b>을 완성합니다.
+        </div>
+    </div>
+
+    <hr class="wine-divider">
+
+    <!-- [순서 2] 도멘 루시에 생조셉 룩 2020 -->
+    <div class="wine-card">
+        <div class="wine-header-wrapper">
+            <div class="wine-img-container">
+                <img src="wine2.png" alt="Domaine Rouchier Saint-Joseph Luc" class="wine-img">
+            </div>
+
+            <div class="wine-info-right">
+                <div class="wine-name">Domaine Rouchier, Saint-Joseph 'Luc' 2020</div>
+                <table class="tech-table">
+                    <tr>
+                        <td class="tech-label">생산 국가</td>
+                        <td class="tech-val">프랑스 (France)</td>
+                    </tr>
+                    <tr>
+                        <td class="tech-label">세부 생산지</td>
+                        <td class="tech-val">론 밸리 (Rhône Valley) > 북론 > 생조셉</td>
+                    </tr>
+                    <tr>
+                        <td class="tech-label">품종 및 비율</td>
+                        <td class="tech-val">시라 (Syrah) 100%</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-item">
+                <div class="chart-label"><span>Body</span><span>4.0</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 80%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Tannin</span><span>3.9</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 78%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Acidity</span><span>4.0</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 80%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Alcohol</span><span>13.5%</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 70%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Sweetness</span><span>1.0</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 20%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Intensity</span><span>4.3</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 86%;"></div></div>
+            </div>
+        </div>
+
+        <div class="story-box">
+            <div class="story-title">■ 테이스팅 노트</div>
+            잔을 흔들면 <b>검은 베리류와 흑후추, 블랙 올리브, 제비꽃 아로마</b>가 층층이 피어오르며, 초기에는 <b>약간의 환원적 뉘앙스</b>가 감돌다 이내 흙내음과 함께 야생적이고 생생한 에너지로 폭발합니다.
+            <div class="story-title">■ 와인 이야기</div>
+            가파른 화강암 경사면에서 유기농법을 철저히 지키며 양조하는 자연주의 와이너리입니다. 송이째 발효를 거쳐 <b>필터링 없이 순수한 떼루아의 개성</b>을 병에 담아냈으며 섬세한 시라의 미감을 온전히 보여줍니다.
+        </div>
+    </div>
+
+    <hr class="wine-divider">
+
+    <!-- [순서 3] 베가 시실리아 발부에나 5° 2019 -->
+    <div class="wine-card">
+        <div class="wine-header-wrapper">
+            <div class="wine-img-container">
+                <img src="wine3.png" alt="Vega Sicilia Valbuena 5°" class="wine-img">
+            </div>
+
+            <div class="wine-info-right">
+                <div class="wine-name">Vega Sicilia, Valbuena 5° 2019</div>
+                <table class="tech-table">
+                    <tr>
+                        <td class="tech-label">생산 국가</td>
+                        <td class="tech-val">스페인 (Spain)</td>
+                    </tr>
+                    <tr>
+                        <td class="tech-label">세부 생산지</td>
+                        <td class="tech-val">카스티야 이 레온 > 리베라 델 두에로</td>
+                    </tr>
+                    <tr>
+                        <td class="tech-label">품종 및 비율</td>
+                        <td class="tech-val">틴토 피노 (Tinto Fino) 97%, 메를로 3%</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-item">
+                <div class="chart-label"><span>Body</span><span>4.5</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 90%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Tannin</span><span>4.3</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 86%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Acidity</span><span>3.9</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 78%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Alcohol</span><span>14.5%</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 80%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Sweetness</span><span>1.2</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 24%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Intensity</span><span>4.7</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 94%;"></div></div>
+            </div>
+        </div>
+
+        <div class="story-box">
+            <div class="story-title">■ 테이스팅 노트</div>
+            농밀한 자두와 블랙 체리의 향연을 중심으로 <b>달콤한 향신료, 발사믹, 시가 박스, 섬세한 흙내음</b>이 실크처럼 다듬어진 타닌과 완벽한 밸런스를 이룹니다. <b>강렬한 구조감과 우아함이 공존</b>합니다.
+            <div class="story-title">■ 와인 이야기</div>
+            스페인의 최고봉, 베가 시실리아의 걸작입니다. 와인 이름인 '5°'는 <b>프렌치 및 아메리칸 오크통과 병에서 총 5년의 엄격한 숙성</b>을 거친 후 출시됨을 의미합니다. 끝없이 유려한 피니시를 선사합니다.
+        </div>
+    </div>
+
+    <hr class="wine-divider">
+
+    <!-- [순서 4] 르 돔 2019 -->
+    <div class="wine-card">
+        <div class="wine-header-wrapper">
+            <div class="wine-img-container">
+                <img src="wine4.png" alt="Le Dome" class="wine-img">
+            </div>
+
+            <div class="wine-info-right">
+                <div class="wine-name">Le Dome 2019</div>
+                <table class="tech-table">
+                    <tr>
+                        <td class="tech-label">생산 국가</td>
+                        <td class="tech-val">프랑스 (France)</td>
+                    </tr>
+                    <tr>
+                        <td class="tech-label">세부 생산지</td>
+                        <td class="tech-val">보르도 (Bordeaux) > 우안 > 생테밀리옹</td>
+                    </tr>
+                    <tr>
+                        <td class="tech-label">품종 및 비율</td>
+                        <td class="tech-val">카베르네 프랑 80%, 메를로 20%</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-item">
+                <div class="chart-label"><span>Body</span><span>4.6</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 92%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Tannin</span><span>4.4</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 88%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Acidity</span><span>3.8</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 76%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Alcohol</span><span>14.0%</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 78%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Sweetness</span><span>1.2</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 24%;"></div></div>
+            </div>
+            <div class="chart-item">
+                <div class="chart-label"><span>Intensity</span><span>4.8</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width: 96%;"></div></div>
+            </div>
+        </div>
+
+        <div class="story-box">
+            <div class="story-title">■ 테이스팅 노트</div>
+            카베르네 프랑 특유의 <b>풍성하게 으깬 제비꽃, 블랙 라즈베리, 다크 초콜릿, 흙내음</b>이 폭발적으로 피어오르며, <b>벨벳처럼 촘촘한 타닌과 탄탄한 골격</b>이 잔을 비운 후에도 깊은 여운을 남깁니다.
+            <div class="story-title">■ 와인 이야기</div>
+            천재 양조가 조나단 말투스가 이끄는 독보적인 가라지 와인입니다. 보르도 우안에서는 이례적으로 <b>카베르네 프랑의 비율을 80%까지 끌어올려</b> 화사한 향기와 정교한 구조감을 완성한 컬트 마스터피스입니다.
+        </div>
+    </div>
+
+    <!-- 오늘의 와인 요약 -->
+    <div class="section-title">오늘의 와인 요약</div>
+    <div class="summary-box">
+        나파 밸리의 찬란한 화이트 <span class="wine-keyword">파&nbsp;니엔테</span><span class="arrow-sep">▶</span>북론의 야생적 에너지 <span class="wine-keyword">도멘&nbsp;루시에</span><br><br>
+        스페인의 압도적 자존심 <span class="wine-keyword">베가&nbsp;시실리아</span><span class="arrow-sep">▶</span>우안의 화려한 컬트 명작 <span class="wine-keyword">르&nbsp;돔</span><br><br>
+        순수하고 우아한 과실의 시작부터, 압도적인 복합미와 깊이로 이어지는 완벽한 미식의 궤적.
+    </div>
+
+    <div class="footer">
+        © 2026 Wine Community. 아는 만큼 깊어지는 미학적 테이스팅.
+    </div>
+</div>
+
+</body>
+</html>
+```[cite: 17, 18]
